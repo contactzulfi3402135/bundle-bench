@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BundleBench — build Shopify bundles that still make money</title>
+<style>
+:root{
+  --mint:#DFF3E4; --card:#FFFFFF; --ink:#10231A; --muted:#4C6557; --line:#BFE0CB;
+  --green:#1E9E5A; --green-dark:#157A44; --coral:#FF6B4A; --coral-dark:#D94F30;
+  --body:ui-rounded,"SF Pro Rounded",Verdana,Geneva,system-ui,sans-serif;
+  --ease:cubic-bezier(.23,1,.32,1);
+}
+*{box-sizing:border-box}
+html,body{overflow-x:clip}
+body{margin:0;background:var(--mint);color:var(--ink);font-family:var(--body);line-height:1.5}
+button,input{font:inherit}
+button{cursor:pointer}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--green-dark);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 20px 52px}
+header{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.08;margin:0;max-width:18ch;overflow-wrap:break-word;min-width:0}
+.sub{color:var(--muted);max-width:56ch;margin:10px 0 0}
+.tag{display:inline-block;background:var(--ink);color:var(--mint);padding:6px 12px;border-radius:999px;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:22px;margin-top:24px;align-items:start}
+h2{font-size:22px;margin:0 0 4px}
+.hint{color:var(--muted);font-size:14px;margin:0 0 14px}
+.shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.product{text-align:left;background:var(--card);border:2px solid transparent;border-radius:16px;
+  padding:14px;display:grid;gap:10px;width:100%;
+  transition:border-color .2s var(--ease),transform .2s var(--ease),background-color .2s var(--ease)}
+.product:hover{border-color:var(--line)}
+.product.in{border-color:var(--green)}
+.swatch{height:96px;border-radius:10px;display:grid;place-items:center;overflow:hidden}
+.swatch svg{width:80px;height:80px}
+.product .name{font-weight:700}
+.product .row{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.price{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+.cost{color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums}
+.toggle-lab{font-size:13px;font-weight:700;color:var(--green-dark)}
+.product.in .toggle-lab{color:var(--coral-dark)}
+.preview{position:sticky;top:20px;background:var(--card);border-radius:20px;padding:22px;
+  box-shadow:0 18px 40px rgba(16,35,26,.14)}
+.preview .store{color:var(--muted);font-size:13px}
+.preview h2{font-size:26px;margin:2px 0 12px}
+.items{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.items li{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.items .empty{color:var(--muted)}
+.totals{border-top:1px dashed var(--line);padding-top:14px;display:grid;gap:7px;font-variant-numeric:tabular-nums}
+.totals .line{display:flex;justify-content:space-between;gap:12px}
+.totals .compare{color:var(--muted);text-decoration:line-through}
+.totals .final{font-size:26px;font-weight:800}
+.save-badge{background:var(--coral);color:#fff;font-weight:800;font-size:13px;
+  padding:3px 10px;border-radius:999px;align-self:center}
+label.slider{display:grid;gap:4px;font-size:14px;font-weight:700;margin-top:16px}
+label.slider .val{color:var(--green-dark)}
+input[type=range]{width:100%;accent-color:var(--green);padding:6px 0}
+.margin{margin-top:14px;border-radius:12px;padding:13px 15px;font-size:14px;background:var(--mint)}
+.margin b{font-size:17px}
+.margin.warn{background:#FFE3DB;color:#7A2A16}
+.qty{display:flex;align-items:center;gap:14px;margin-top:16px}
+.qty span{font-size:14px;font-weight:700}
+.stepper{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:999px;padding:3px}
+.stepper button{width:34px;height:34px;border:0;border-radius:50%;background:var(--mint);
+  font-size:18px;font-weight:800;line-height:1;
+  transition:transform .18s var(--ease),background-color .18s var(--ease)}
+.stepper output{min-width:2ch;text-align:center;font-weight:800;font-variant-numeric:tabular-nums}
+.publish{margin-top:18px;width:100%;border:0;border-radius:999px;padding:15px 18px;
+  background:var(--green);color:#fff;font-weight:800;font-size:16px;
+  transition:transform .18s var(--ease),background-color .18s var(--ease),opacity .18s var(--ease)}
+.publish:hover{background:var(--green-dark)}
+.err{color:var(--coral-dark);font-size:14px;min-height:1.4em;margin:10px 0 0}
+.success{margin-top:14px;background:var(--ink);color:var(--mint);border-radius:12px;padding:15px 16px;font-size:14px}
+.success b{display:block;font-size:16px;color:#fff;margin-bottom:3px}
+footer{margin-top:26px;color:var(--muted);font-size:14px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+@media (max-width:880px){
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .preview{position:static}
+}
+@media (max-width:480px){.shelf{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Bundle the shelf. Keep the margin.</h1>
+      <p class="sub">BundleBench lets a Shopify merchant pick products, set a bundle discount, and see the profit before anything goes live — with a warning when the discount eats too much margin.</p>
+    </div>
+    <span class="tag">Concept demo — simulated data</span>
+  </header>
+
+  <main class="grid">
+    <section aria-labelledby="shelf-h">
+      <h2 id="shelf-h">Product shelf</h2>
+      <p class="hint">Tap a product to add it to the bundle. Tap again to take it out.</p>
+      <div class="shelf" id="shelf"></div>
+    </section>
+
+    <section class="preview" aria-labelledby="preview-h">
+      <div class="store">Your store · draft bundle</div>
+      <h2 id="preview-h">Morning Ritual Set</h2>
+      <ul class="items" id="items"></ul>
+      <div class="totals">
+        <div class="line"><span>Bought separately</span><span class="compare" id="compareAt">$0</span></div>
+        <div class="line"><span class="final" id="finalPrice">$0</span><span class="save-badge" id="saveBadge" hidden></span></div>
+      </div>
+
+      <label class="slider" for="discount">Bundle discount <span class="val" id="discountVal">15% off</span>
+        <input type="range" id="discount" min="0" max="50" step="1" value="15">
+      </label>
+
+      <div class="margin" id="marginBox" aria-live="polite"></div>
+
+      <div class="qty">
+        <span id="qtyLab">Bundles to stock</span>
+        <span class="stepper" role="group" aria-labelledby="qtyLab">
+          <button type="button" id="qtyDown" aria-label="One fewer bundle">−</button>
+          <output id="qtyOut">25</output>
+          <button type="button" id="qtyUp" aria-label="One more bundle">+</button>
+        </span>
+      </div>
+
+      <button class="publish" id="publishBtn" type="button">Publish bundle</button>
+      <p class="err" id="publishErr" role="alert"></p>
+      <div class="success" id="success" hidden></div>
+    </section>
+  </main>
+
+  <footer>
+    <span>BundleBench — bundle builder for Shopify stores.</span>
+    <span>Shopify builds from $250.</span>
+  </footer>
+</div>
+
+<script>
+// Drawn swatches: simple SVG shapes per product, no emoji, no external images.
+const shapes = {
+  jar:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="14" width="32" height="8" rx="3" fill="#10231A"/><path d="M18 24h28v26a6 6 0 0 1-6 6H24a6 6 0 0 1-6-6z" fill="#fff" opacity=".85"/><circle cx="32" cy="40" r="8" fill="#1E9E5A"/></svg>',
+  bottle:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="27" y="6" width="10" height="10" rx="2" fill="#10231A"/><path d="M27 16h10l4 10v28a5 5 0 0 1-5 5h-8a5 5 0 0 1-5-5V26z" fill="#fff" opacity=".85"/><rect x="25" y="36" width="14" height="12" rx="2" fill="#FF6B4A"/></svg>',
+  mug:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 18h30v28a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z" fill="#fff" opacity=".9"/><path d="M44 24h4a8 8 0 0 1 0 16h-4" fill="none" stroke="#10231A" stroke-width="4"/><path d="M22 12c0-3 4-3 4-6M32 12c0-3 4-3 4-6" stroke="#1E9E5A" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+  bag:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M18 20h28l3 36H15z" fill="#fff" opacity=".9"/><path d="M24 20a8 8 0 0 1 16 0" fill="none" stroke="#10231A" stroke-width="4"/><circle cx="32" cy="38" r="7" fill="#F2C94C"/></svg>',
+  candle:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="26" width="24" height="30" rx="3" fill="#fff" opacity=".9"/><path d="M32 8c4 5 4 9 0 13-4-4-4-8 0-13z" fill="#FF6B4A"/><rect x="20" y="40" width="24" height="6" fill="#1E9E5A"/></svg>',
+  box:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="12" y="22" width="40" height="32" rx="3" fill="#fff" opacity=".9"/><path d="M12 32h40M32 22v32" stroke="#10231A" stroke-width="3"/><path d="M32 22c-8 0-12-4-10-9 6 0 10 3 10 9zm0 0c8 0 12-4 10-9-6 0-10 3-10 9z" fill="#1E9E5A"/></svg>',
+  tube:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 14h16l-2 34a6 6 0 0 1-12 0z" fill="#fff" opacity=".9"/><rect x="26" y="6" width="12" height="8" rx="2" fill="#10231A"/><circle cx="32" cy="32" r="6" fill="#7FB8D9"/></svg>',
+  towel:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="16" y="12" width="32" height="42" rx="4" fill="#fff" opacity=".9"/><path d="M16 24h32M16 44h32" stroke="#1E9E5A" stroke-width="4"/><path d="M22 54v4M32 54v4M42 54v4" stroke="#10231A" stroke-width="3" stroke-linecap="round"/></svg>'
+};
+const products = [
+  {name:"Oat milk powder 500g", price:18, cost:7.2, shape:"jar", bg:"#F6E3B8"},
+  {name:"Cold brew concentrate", price:22, cost:9.0, shape:"bottle", bg:"#D9C7B2"},
+  {name:"Stoneware mug", price:24, cost:8.5, shape:"mug", bg:"#C9E4D4"},
+  {name:"Whole bean coffee 250g", price:19, cost:8.1, shape:"bag", bg:"#E8D8C8"},
+  {name:"Cedar candle", price:28, cost:10.4, shape:"candle", bg:"#F6D9C8"},
+  {name:"Granola gift box", price:32, cost:14.6, shape:"box", bg:"#E4EFC9"},
+  {name:"Hand cream", price:16, cost:5.3, shape:"tube", bg:"#D3E6F2"},
+  {name:"Linen tea towel", price:14, cost:4.8, shape:"towel", bg:"#F2E3EE"}
+];
+const picked = new Set([0,1,2]);
+let qty = 25;
+const $ = id => document.getElementById(id);
+const money = n => "$" + n.toFixed(2).replace(/\.00$/,"");
+
+function renderShelf(){
+  $("shelf").innerHTML = products.map((p,i)=>{
+    const inBundle = picked.has(i);
+    return '<button type="button" class="product'+(inBundle?" in":"")+'" data-i="'+i+'" aria-pressed="'+inBundle+'">'+
+      '<span class="swatch" style="background:'+p.bg+'">'+shapes[p.shape]+'</span>'+
+      '<span class="name">'+p.name+'</span>'+
+      '<span class="row"><span class="price">'+money(p.price)+'</span>'+
+      '<span class="cost">cost '+money(p.cost)+'</span></span>'+
+      '<span class="toggle-lab">'+(inBundle?"In the bundle — tap to remove":"Tap to add to bundle")+'</span>'+
+    '</button>';
+  }).join("");
+  document.querySelectorAll(".product").forEach(el=>{
+    el.addEventListener("click", ()=>{
+      const i = +el.dataset.i;
+      picked.has(i) ? picked.delete(i) : picked.add(i);
+      $("success").hidden = true;
+      render();
+    });
+  });
+}
+function renderPreview(){
+  const items = [...picked].map(i=>products[i]);
+  const discount = +$("discount").value;
+  $("discountVal").textContent = discount + "% off";
+  $("items").innerHTML = items.length
+    ? items.map(p=>'<li><span>'+p.name+'</span><span>'+money(p.price)+'</span></li>').join("")
+    : '<li class="empty">Nothing picked yet. Add at least two products from the shelf.</li>';
+  const compare = items.reduce((s,p)=>s+p.price,0);
+  const cost = items.reduce((s,p)=>s+p.cost,0);
+  const final = compare * (1 - discount/100);
+  $("compareAt").textContent = money(compare);
+  $("finalPrice").textContent = money(final);
+  const badge = $("saveBadge");
+  badge.hidden = !(items.length && discount>0);
+  badge.textContent = "Save " + money(compare-final);
+  const profitEach = final - cost;
+  const margin = final > 0 ? profitEach/final*100 : 0;
+  const box = $("marginBox");
+  if (!items.length){
+    box.className = "margin";
+    box.innerHTML = "Pick products to see the margin on this bundle.";
+  } else if (margin < 25){
+    box.className = "margin warn";
+    box.innerHTML = "<b>Margin "+Math.round(margin)+"% — below your 25% floor.</b><br>"+
+      "At "+discount+"% off you keep "+money(profitEach)+" per bundle against "+money(cost)+
+      " of product cost. Lower the discount or swap in a higher-margin item.";
+  } else {
+    box.className = "margin";
+    box.innerHTML = "<b>Margin "+Math.round(margin)+"% — healthy.</b><br>"+
+      "You keep "+money(profitEach)+" per bundle. Stocking "+qty+" bundles projects "+
+      money(profitEach*qty)+" profit if they sell through.";
+  }
+  $("qtyOut").textContent = qty;
+}
+function render(){ renderShelf(); renderPreview(); }
+
+$("discount").addEventListener("input", ()=>{ $("success").hidden = true; renderPreview(); });
+$("qtyUp").addEventListener("click", ()=>{ qty = Math.min(500, qty+5); renderPreview(); });
+$("qtyDown").addEventListener("click", ()=>{ qty = Math.max(5, qty-5); renderPreview(); });
+$("publishBtn").addEventListener("click", ()=>{
+  const err = $("publishErr");
+  if (picked.size < 2){
+    err.textContent = "A bundle needs at least two products. You have "+picked.size+
+      " picked — add "+(2-picked.size)+" more from the shelf.";
+    $("success").hidden = true;
+    return;
+  }
+  err.textContent = "";
+  const items = [...picked].map(i=>products[i]);
+  const compare = items.reduce((s,p)=>s+p.price,0);
+  const discount = +$("discount").value;
+  const final = compare * (1 - discount/100);
+  const box = $("success");
+  box.hidden = false;
+  box.innerHTML = "<b>Bundle published (simulated)</b>"+
+    "Morning Ritual Set is live at "+money(final)+" ("+discount+"% off "+money(compare)+
+    "), "+qty+" bundles stocked, "+items.length+" products inside. "+
+    "In a real store this creates the Shopify product and sets inventory from the components.";
+});
+render();
+</script>
+</body>
+</html>
